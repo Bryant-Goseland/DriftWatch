@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>DriftWatch • Flow report</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10151a;color:#eef4f6;font:15px system-ui,sans-serif;--a:#71e9cb;--b:#ffaf78;--line:#303c43;--quiet:#a6b6c0}
+main{max-width:1150px;margin:auto;padding:25px 4%}header,.row,.controls,.stats{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid var(--line)}strong{font-size:21px;letter-spacing:-.7px}small,label,.mono,.tag{font:12px ui-monospace,monospace;letter-spacing:.4px;color:var(--quiet)}.tag{color:var(--a);border:1px solid #345851;padding:6px 10px;border-radius:5px}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1.3px;margin:26px 0 5px}p{color:var(--quiet);margin:4px 0 15px;line-height:1.5}h2{font-size:17px;margin:0;letter-spacing:-.3px}.stats{margin:24px 0;justify-content:flex-start;gap:6%}.stats b{display:block;font-size:25px;margin-top:4px;font-variant-numeric:tabular-nums}.orange{color:var(--b)}section{background:#171f26;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;min-width:0}button,select{background:#222e36;color:#eef4f6;border:1px solid #3b4953;border-radius:6px;padding:9px 13px;cursor:pointer;font:inherit}button:hover,button:focus-visible,select:hover{border-color:var(--a)}#play{background:var(--a);color:#0d2422;font-weight:650;min-width:110px}#chart{height:137px;display:flex;align-items:flex-end;gap:2px;margin:15px 0 6px;background:repeating-linear-gradient(0deg,#303b43 0 1px,transparent 1px 33px)}#chart i{flex:1;background:#4bb99f;border-radius:2px 2px 0 0}#chart .hit{background:var(--b)}input{width:100%;accent-color:var(--a);margin:14px 0;cursor:pointer}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}.event{display:grid;grid-template-columns:54px 1fr auto;width:100%;text-align:left;align-items:center;gap:8px;background:none;border:1px solid transparent;border-top-color:var(--line);padding:13px 8px;border-radius:4px}.event[aria-pressed=true]{background:#203638;border-color:#45756c}.event small{display:block;margin-top:3px}#list{margin-top:15px;max-height:335px;overflow:auto}#detail{padding-top:18px}#detail div{border-top:1px solid var(--line);padding:14px 0}#detail p{font-size:14px;margin:5px 0}summary{cursor:pointer;color:var(--a)}details{padding-bottom:24px}details p{max-width:810px;margin-top:10px}svg{vertical-align:middle;margin-right:8px} @media(max-width:730px){.grid{display:block}.stats{display:grid;grid-template-columns:1fr 1fr;gap:15px}section{padding:14px}.event{font-size:13px}#chart{gap:1px}}
+</style>
+<main><header><strong><svg width="32" height="27" viewBox="0 0 32 27"><path d="M1 18L8 9L15 18L25 4M8 23L15 14L22 23L31 10" stroke="#71e9cb" fill="none" stroke-width="3"/></svg>DriftWatch</strong><span class="tag" id="source"></span></header>
+<h1>Network activity</h1><p id="range"></p>
+<div class="stats" id="stats"></div>
+<section><div class="row"><h2>Connections per active minute</h2><small><span class="orange">● Flagged</span> &nbsp; UTC</small></div>
+<div id="chart" aria-hidden="true"></div><div class="row"><small id="start"></small><small id="end"></small></div>
+<input id="seek" type="range" min="0" aria-label="Replay position">
+<div class="row"><div class="controls"><button id="play">▶ Replay</button><select id="speed" aria-label="Replay speed"><option value="1000">1 min/s</option><option value="250" selected>4 min/s</option><option value="66">15 min/s</option></select></div><span class="mono" id="position"></span></div></section>
+<div class="grid"><section><div class="row"><h2>Flagged activity</h2><select aria-label="Filter alerts" id="filter"><option>All signals</option><option>Baseline</option><option>Rule</option></select></div><div id="list"></div></section>
+<section><h2>Why it stood out</h2><div id="detail"></div></section></div>
+<details><summary>How to read this report</summary><p>One alert combines all signals for a source in one minute. A baseline signal means a measurement rose at least six robust scale units above the source median. Rules compare the same measurements with fixed limits. Sources with fewer than ten active baseline minutes get rules only. Gaps in time are skipped. The chart groups long recordings and shows each group’s peak connection count.</p><p>These are leads to investigate. An unusual transfer could be a backup. Check the original records before drawing conclusions.</p></details></main>
+<script>
+const data=/*REPORT*/, frames=data.frames, $=id=>document.getElementById(id), n=x=>x.toLocaleString('en-US'), date=t=>new Date(t*60000).toISOString(), time=t=>date(t).slice(11,16), last=frames.length-1;
+let pos=last,timer=null,selected=null;
+$('source').textContent=data.demo?'SYNTHETIC DEMO':'LOCAL REPORT';
+$('range').textContent=date(frames[0].t).slice(0,10)+'   ·   '+data.baseline+' active minutes of baseline   ·   '+frames.length+' active minutes analyzed';
+$('start').textContent=time(frames[0].t);$('end').textContent=time(frames[last].t);$('seek').max=last;
+const step=Math.ceil(frames.length/120),peak=frames.reduce((a,b)=>Math.max(a,b.count),1);
+function inspect(a){
+selected=a;document.querySelectorAll('.event').forEach(x=>x.setAttribute('aria-pressed',x.item===a));
+$('detail').innerHTML=!a?'<p>Select a flagged minute to see the evidence.</p>':'<p class="mono">'+a.host+' · '+date(a.t).slice(0,16).replace('T',' ')+' UTC</p>'+a.reasons.map(r=>'<div><b>'+r.name+' &nbsp; <span class="orange">'+n(r.value)+'</span></b><p>'+(r.median===null?'Insufficient baseline':'Usual median '+n(r.median)+(r.z>=6?' · '+n(r.z)+' scale units above median':''))+'</p>'+(r.limit?'<small>Rule triggered at ≥ '+n(r.limit)+'</small>':'')+'</div>').join('');
+}
+function draw(){
+$('seek').value=pos;let seen=frames.slice(0,pos+1), alerts=seen.flatMap(x=>x.alerts).reverse(),sum=k=>seen.reduce((a,b)=>a+b[k],0);
+$('stats').innerHTML=[['CONNECTIONS',n(sum('count'))],['SENT',(sum('size')/1e6).toFixed(2)+' MB'],['ALERTS',n(alerts.length)],['RULE-ONLY SOURCE MINUTES',n(sum('uncovered'))]].map(([k,v],i)=>'<div><label>'+k+'</label><b class="'+(i===2?'orange':'')+'">'+v+'</b></div>').join('');
+$('position').textContent=time(frames[pos].t)+' UTC · '+(pos+1)+' / '+frames.length;
+let bars='';for(let i=0;i<=last;i+=step){let group=seen.slice(i,i+step);bars+='<i class="'+(group.some(x=>x.alerts.length)?'hit':'')+'" style="height:'+Math.max(2,group.reduce((a,b)=>Math.max(a,b.count),0)*100/peak)+'%;opacity:'+(i>pos?0:1)+'"></i>'}
+$('chart').innerHTML=bars;let mode=$('filter').selectedIndex,items=alerts.filter(a=>a.reasons.some(r=>!mode||(mode===1?r.z>=6:r.limit)));
+$('list').innerHTML=items.length?'':'<p>No matching alerts at this point.</p>';
+for(const a of items){let btn=document.createElement('button');btn.className='event';btn.item=a;btn.onclick=()=>inspect(a);btn.innerHTML='<span class="mono">'+time(a.t)+'</span><span>'+a.host+'<small>'+a.reasons.map(r=>r.name).join(' · ')+'</small></span><span class="orange">›</span>';$('list').append(btn)}
+inspect(items.includes(selected)?selected:items[0]);
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent=pos===last?'▶ Replay':'▶ Play'}
+function play(){if(pos===last)pos=0;draw();$('play').textContent='Ⅱ Pause';timer=setInterval(()=>{selected=null;pos++;draw();if(pos===last)stop()},+$('speed').value)}
+$('play').onclick=()=>timer?stop():play();$('speed').onchange=()=>{if(timer){stop();play()}};$('seek').oninput=e=>{pos=+e.target.value;selected=null;stop();draw()};$('filter').onchange=draw;
+if(!last)$('play').disabled=true;draw()
+</script></html>
