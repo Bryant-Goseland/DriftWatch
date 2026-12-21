@@ -2,9 +2,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>DriftWatch • Flow report</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#10151a;color:#eef4f6;font:15px system-ui,sans-serif;--a:#71e9cb;--b:#ffaf78;--line:#303c43;--quiet:#a6b6c0}
+*{box-sizing:border-box}body{margin:0;background:#10151a;color:#eef4f6;font:15px system-ui,sans-serif;--a:#71e9cb;--b:#ff9b54;--low:#f7db57;--medium:var(--b);--high:#ff6e79;--line:#303c43;--quiet:#a6b6c0}
 main{max-width:1150px;margin:auto;padding:25px 4%}header,.row,.controls,.stats{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid var(--line)}strong{font-size:21px;letter-spacing:-.7px}small,label,.mono,.tag{font:12px ui-monospace,monospace;letter-spacing:.4px;color:var(--quiet)}.tag{color:var(--a);border:1px solid #345851;padding:6px 10px;border-radius:5px}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1.3px;margin:26px 0 5px}p{color:var(--quiet);margin:4px 0 15px;line-height:1.5}h2{font-size:17px;margin:0;letter-spacing:-.3px}.stats{margin:24px 0;justify-content:flex-start;gap:6%}.stats b{display:block;font-size:25px;margin-top:4px;font-variant-numeric:tabular-nums}.orange{color:var(--b)}section{background:#171f26;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;min-width:0}button,select{background:#222e36;color:#eef4f6;border:1px solid #3b4953;border-radius:6px;padding:9px 13px;cursor:pointer;font:inherit}button:hover,button:focus-visible,select:hover{border-color:var(--a)}#play{background:var(--a);color:#0d2422;font-weight:650;min-width:110px}input{width:100%;accent-color:var(--a);margin:14px 0;cursor:pointer}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}.event{display:grid;grid-template-columns:54px 1fr auto;width:100%;text-align:left;align-items:center;gap:8px;background:none;border:1px solid transparent;border-top-color:var(--line);padding:13px 8px;border-radius:4px}.event[aria-pressed=true]{background:#203638;border-color:#45756c}.event small{display:block;margin-top:3px}#list{margin-top:15px;max-height:335px;overflow:auto}#detail{padding-top:18px}#detail div{border-top:1px solid var(--line);padding:14px 0}#detail p{font-size:14px;margin:5px 0}summary{cursor:pointer;color:var(--a)}details{padding-bottom:24px}details p{max-width:810px;margin-top:10px}svg{vertical-align:middle;margin-right:8px} @media(max-width:730px){.grid{display:block}.stats{display:grid;grid-template-columns:1fr 1fr;gap:15px}section{padding:14px}.event{font-size:13px}}
-#plot{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:144px auto;gap:14px 10px;margin:24px 0 0}
+#plot{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:144px 34px auto;gap:14px 10px;margin:24px 0 0}
 .axis-title{font:600 13px system-ui,sans-serif;color:#d4dfe5}
 #y-title{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}
 #time-axis{grid-column:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
@@ -14,7 +14,11 @@ main{max-width:1150px;margin:auto;padding:25px 4%}header,.row,.controls,.stats{d
 #chart::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 25%;box-shadow:0 1px var(--line);pointer-events:none}
 #chart button{position:relative;flex:1;min-width:0;padding:0;border:0;background:transparent;display:flex;align-items:flex-end;justify-content:center}
 #chart i{width:max(55%,100% - 2px);background:#4bb99f;border-radius:2px 2px 0 0}
-#chart .hit i{background:var(--b)}
+#chart button::after{content:"";position:absolute;bottom:-48px;width:max(55%,100% - 2px);height:var(--alerts-height,0);background:var(--alert-stack);border-radius:2px 2px 0 0}
+#chart .future::after{opacity:.32}
+#alertScale{grid-column:1/3;grid-row:2;align-self:end;text-align:right;color:var(--quiet);line-height:1.5}
+#chartNote{display:block;line-height:1.5;margin-top:8px}
+#time-axis{grid-row:3}
 #chart .future i{opacity:.32}
 #chart button:is(:hover,:focus-visible) i{opacity:1;filter:brightness(1.25)}
 #chart button[aria-current=true]{background:#ffffff12}
@@ -28,9 +32,9 @@ nav a:hover,nav a[aria-current=page]{color:var(--a);border-color:var(--a)}
 .entry{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;gap:12px;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 0;overflow-wrap:anywhere}
 .entry:hover{color:var(--a)}
 .entry small{display:block;margin-top:5px}
-.entry .orange{white-space:nowrap}
+.entry .action{white-space:nowrap;color:var(--a);font-size:13px}
 #latest .entry{display:block;font-size:22px}
-#latest .orange{display:block;font-size:14px;margin-top:22px;color:var(--a)}
+#latest .action{display:block;font-size:14px;margin-top:22px;color:var(--a)}
 #ip{background:#10151a;color:inherit;font:16px monospace;padding:12px;border:1px solid #455962;border-radius:6px;cursor:text}
 #health p,#inspector p{margin-top:12px}
 @media(max-width:820px){
@@ -42,6 +46,9 @@ nav a:hover,nav a[aria-current=page]{color:var(--a);border-color:var(--a)}
 }
 @media(max-width:360px){#source{font-size:10px;padding:6px 4px}}
 #landing{position:relative;isolation:isolate;display:grid;place-items:center;min-height:100vh;min-height:100dvh;background:#091317;overflow:hidden;padding:80px 16px}
+#scrollDown{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;place-items:center;width:48px;height:48px;color:var(--a);opacity:var(--arrow-opacity,1)}
+#scrollDown svg{margin:0}
+#scrollDown:hover{color:#c5fff1}
 #water,#landing::after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 #landing::after{content:"";z-index:-1;background:linear-gradient(transparent 75%,#10151a),radial-gradient(ellipse at center,transparent 26%,#050d1130 60%,#050c10cc 110%);pointer-events:none}
 .intro{text-align:center;position:relative;pointer-events:none}
@@ -73,6 +80,60 @@ nav a:hover,nav a[aria-current=page]{color:var(--a);border-color:var(--a)}
 .overview-actions a{color:var(--a);text-decoration:none}
 .overview-actions a:hover{text-decoration:underline}
 #overview h2.report-heading{border-top:1px solid var(--line);padding-top:24px;margin-bottom:8px}
+#upload{margin:22px 0 28px}
+#upload p{font-size:14px;margin:8px 0 16px}
+#upload form{display:grid;grid-template-columns:minmax(0,1fr) 182px auto;align-items:end;gap:16px}
+#baselineField{display:grid;gap:8px;min-width:0}
+#baselineInfo{padding:0;width:20px;height:20px;border-radius:50%;color:var(--a);font:600 13px Georgia}
+#baselineHelp{background:#202c34;color:#eef4f6;max-width:min(390px,90vw);border:1px solid #41515b;border-radius:10px;padding:18px;line-height:1.55}
+#baselineHelp::backdrop{background:#0006}
+#baselineHelp button{float:right;margin-left:12px;padding:2px 8px}
+#preview{border-top:1px solid var(--line);padding-top:16px;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
+#preview dt{color:var(--quiet);font-size:13px}
+#preview dd{margin:4px 0 0;font-weight:600;font-size:18px}
+#remaining{color:var(--a)}
+#baselineNote{display:block;margin-top:12px;line-height:1.5}
+#baselineNote:empty{display:none}
+#upload input{margin:0;min-width:0;padding:9px;height:42px;background:#10151a;border:1px solid #41515b;color:#eaf4f4;border-radius:6px;font:14px system-ui}
+.file-picker{position:relative;display:flex;align-items:center;gap:12px;min-width:0}
+#addFile{display:flex;align-items:center;gap:13px;flex:none;height:42px;padding:0 16px;background:var(--a);border:1px solid var(--a);border-radius:7px;color:#102622;font:600 15px system-ui;box-shadow:inset 0 1px #ffffff08,0 1px 2px #0003}
+#addFile:hover{background:#94f3db;border-color:#94f3db}
+#fileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--quiet);font-size:14px}
+#uploadForm:not(.has-file) .file-picker{grid-column:1/-1;flex-wrap:wrap}
+#uploadForm:not(.has-file) :is(label,button[type=submit],#fileName),
+#uploadForm.has-file #demoActions,#upload #demoActions small{display:none}
+#upload #demoActions{margin:0;color:var(--quiet);gap:12px}
+#upload #demoActions::before{content:"or"}
+#upload #useDemo{height:42px}
+#upload button[type=submit]{background:var(--a);color:#102622;font-weight:650;height:42px}
+#upload button:disabled{opacity:.55;cursor:not-allowed}
+#jobProgress{display:flex;align-items:center;gap:16px;margin-top:14px}
+#jobProgress progress{flex:1;min-width:0;height:8px;accent-color:var(--a)}
+#cancelJob{font-size:13px;padding:6px 12px}
+#uploadStatus{display:block;margin-top:12px;overflow-wrap:anywhere}
+#uploadStatus:empty{display:none}
+#removeSelected,#removeRecording{flex:none;margin-left:-8px;padding:0;width:24px;height:24px;border:0;background:none;color:#ff6369;font:600 14px/1 system-ui}
+#removeSelected:hover,#removeRecording:hover{color:#ff9397}
+#removeSelected:focus-visible,#removeRecording:focus-visible{outline:2px solid currentColor}
+#activeRecording{display:flex;align-items:center;gap:12px;margin:10px 0}
+#recording{min-width:0;color:var(--a);overflow-wrap:anywhere}
+@media(max-width:720px){#upload form{grid-template-columns:1fr 1fr}.file-picker{grid-column:1/-1}}
+@media(max-width:420px){#upload form{grid-template-columns:1fr}}
+.low{color:var(--low)}.medium{color:var(--medium)}.high{color:var(--high)}
+.severity{font:600 12px system-ui;white-space:nowrap}
+.severity::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:currentColor}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0;color:var(--quiet);font-size:13px}
+.legend b{margin-right:5px}
+.event>span:nth-child(2),#detail,.entry>span:first-child{min-width:0;overflow-wrap:anywhere}
+.entry .severity{display:block;margin-top:6px}
+#detail .severity{display:inline-block;margin-bottom:6px}
+.filter-wrap{display:inline-grid;align-items:center;position:relative;max-width:100%}
+.filter-wrap::after{content:"";position:absolute;right:15px;width:7px;height:7px;border:solid #b9cbd3;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
+#filter{appearance:none;-webkit-appearance:none;min-width:0;width:100%;padding:8px 38px 8px 13px;font:14px/1.4 system-ui}
+#demoActions,.no-report{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin:20px 0}
+.no-report a,#demoActions button{color:var(--a)}
+.no-report p{flex-basis:100%;margin:0}
+@media(max-width:520px){.filter-wrap{width:100%}.entry{flex-wrap:wrap}.event{grid-template-columns:44px minmax(0,1fr) auto;padding-inline:0}}
 </style>
 <div id="landing">
 <canvas id="water" aria-hidden="true"></canvas>
@@ -80,6 +141,9 @@ nav a:hover,nav a[aria-current=page]{color:var(--a);border-color:var(--a)}
 <h1><svg aria-hidden="true" viewBox="0 0 32 27"><path d="M1 18L8 9L15 18L25 4M8 23L15 14L22 23L31 10" stroke="#71e9cb" fill="none" stroke-width="3"/></svg>DriftWatch</h1>
 <p>Network behavior monitoring</p>
 </div>
+<a id="scrollDown" href="#/home" aria-label="Scroll to How DriftWatch works">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
+</a>
 </div>
 <main id="dashboard" tabindex="-1"><header>
 <nav aria-label="Report views">
@@ -93,6 +157,46 @@ nav a:hover,nav a[aria-current=page]{color:var(--a);border-color:var(--a)}
 <h2 style="font-size:clamp(25px,4vw,36px);margin:30px 0 12px">How DriftWatch works</h2>
 <p class="explain">DriftWatch learns what a typical minute looks like for each source IP in your connection logs. It flags unusual changes and checks fixed limits, even for addresses with little history.</p>
 <p class="explain">Replay a spike to see what changed, or look up a flagged IP to review its alerts.</p>
+<div id="homeUpload">
+<section id="upload" hidden>
+<h2>Analyze a recording</h2>
+<p>Choose a CSV or Zeek log (.jsonl or .ndjson) up to <span id="uploadLimit"></span>. DriftWatch previews your file on this computer and deletes temporary copies after each step.</p>
+<form id="uploadForm">
+<div class="file-picker" id="filePicker">
+<input id="recordingFile" type="file" accept=".csv,.jsonl,.ndjson" hidden>
+<button id="addFile" type="button">Upload a file</button>
+<span id="fileName" aria-live="polite">No file selected</span>
+<button type="button" id="removeSelected" aria-label="Remove selected file" title="Remove selected file" hidden>×</button>
+</div>
+<div id="baselineField" hidden>
+<div><label for="baseline">BASELINE (MINUTES)</label> <button id="baselineInfo" type="button" popovertarget="baselineHelp" aria-label="How baseline minutes work">i</button></div>
+<input id="baseline" type="number" min="10" step="1" required disabled aria-describedby="baselineNote">
+</div>
+<button id="analyzeFile" type="submit" hidden disabled>Analyze file</button>
+</form>
+<div popover id="baselineHelp">
+<button type="button" popovertarget="baselineHelp" popovertargetaction="hide" aria-label="Close explanation">×</button>
+<h2>What’s a baseline?</h2>
+<p>DriftWatch learns typical behavior for each source IP from the first active minutes, then checks the remaining minutes for unusual changes. Only minutes with traffic count.</p>
+<p>Choose a stretch of typical traffic. A source needs 10 active minutes in the baseline to learn its usual behavior. Fixed rules still apply to every source during analysis.</p>
+The suggestion uses one-third of active minutes, rounded to the nearest minute and with a minimum of 10 minutes. You can adjust it to leave at least one minute for analysis.
+</div>
+<dl id="preview" hidden>
+<div><dt>Records</dt><dd id="recordCount"></dd></div>
+<div><dt>Recording span</dt><dd id="spanTime"></dd></div>
+<div><dt>Active minutes</dt><dd id="activeTime"></dd></div>
+<div><dt>Minutes for analysis</dt><dd id="remaining" aria-live="polite"></dd></div>
+</dl>
+<small id="baselineNote" role="status"></small>
+<div id="jobProgress" hidden>
+<progress id="jobMeter" max="100" value="0" aria-label="Current stage progress"></progress>
+<button type="button" id="cancelJob">Cancel</button>
+</div>
+<small id="uploadStatus" role="status"></small>
+</section>
+</div>
+<div id="demoActions" hidden><button id="useDemo" type="button" class="use-demo">Use demo</button><small>Explore 60 minutes of synthetic traffic</small></div>
+<div id="reportOverview" hidden>
 <div class="overview-actions">
 <a href="#/traffic-analysis">Explore traffic →</a>
 <a href="#/ip-inspector">Inspect an IP →</a>
@@ -102,9 +206,9 @@ nav a:hover,nav a[aria-current=page]{color:var(--a);border-color:var(--a)}
 <div class="grid">
 <section><h2>Latest alert</h2><div class="card-list" id="latest"></div></section>
 <section><div class="row"><h2>Top flagged sources</h2><small>ALERTS</small></div><div class="card-list" id="ranking"></div></section>
-</div></div>
+</div></div></div>
 <div id="inspector" hidden>
-<h1>IP Inspector</h1><section><p>Search flagged source IPs across the full report. Select an alert to review it in replay.</p>
+<h1>IP Inspector</h1><section class="no-report" id="emptyInspector" hidden></section><section id="inspectorContent" hidden><p>Search flagged source IPs across the full report. Select an alert to review it in replay.</p>
 <label for="ip">SOURCE IP</label><input id="ip" type="search" placeholder="Search by address or prefix" autocomplete="off" spellcheck="false">
 <small id="matches" role="status"></small><div id="history"></div></section>
 </div>
@@ -113,52 +217,36 @@ nav a:hover,nav a[aria-current=page]{color:var(--a);border-color:var(--a)}
 <p>Connectivity, latency and packet loss will appear here when live monitoring is available. This offline report contains no health measurements.</p></section>
 </div>
 <div id="traffic" hidden>
-<h1>Traffic Analysis</h1><p id="trafficRange"></p>
+<h1>Traffic Analysis</h1>
+<div id="emptyTraffic" hidden></div>
+<div id="trafficContent" hidden>
+<div id="activeRecording" hidden>
+<span id="recording" class="mono"></span>
+<button type="button" id="removeRecording" aria-label="Clear current report" title="Clear current report">×</button>
+</div><p id="trafficRange"></p>
 <div class="stats" id="stats"></div>
-<section><div class="row"><h2>Connections per active minute</h2><small><span class="orange">● Flagged</span></small></div>
+<section><div class="row"><h2>Connections per active minute</h2><div class="filter-wrap">
+<select aria-label="Filter alerts" id="filter">
+<option>All signals</option><option>Baseline</option><option>Rule</option>
+<option>Low only</option><option>Medium only</option><option>High only</option>
+</select></div></div>
+<div class="legend" aria-label="Alert severity">
+<span><b class="severity low">Low <span id="LowCount"></span></b>Baseline only</span>
+<span><b class="severity medium">Medium <span id="MediumCount"></span></b>1 fixed rule</span>
+<span><b class="severity high">High <span id="HighCount"></span></b>2+ fixed rules</span>
+</div>
 <div id="plot"><span class="axis-title" id="y-title">Connections</span><small id="axis"></small><div id="chart" role="group" aria-label="Jump to a traffic minute"></div>
+<small id="alertScale">Alerts</small>
 <div id="time-axis"><small id="start"></small><span class="axis-title">Time (UTC)</span><small id="end"></small></div></div>
+<small id="chartNote"></small>
 <input id="seek" type="range" min="0" aria-label="Replay position">
-<div class="row"><div class="controls"><button id="play">▶ Replay</button><select id="speed" aria-label="Replay speed"><option value="1000">1 min/s</option><option value="250" selected>4 min/s</option><option value="66">15 min/s</option></select></div><span class="mono" id="position"></span></div></section>
-<div class="grid"><section><div class="row"><h2>Flagged activity</h2><select aria-label="Filter alerts" id="filter"><option>All signals</option><option>Baseline</option><option>Rule</option></select></div><div id="list"></div></section>
+<div class="row"><div class="controls"><button id="play">▶ Replay</button><select id="speed" aria-label="Replay speed"><option value="1">1 min/s</option><option value="4">4 min/s</option><option value="15">15 min/s</option><option value="60">1 hr/s</option><option value="300">5 hr/s</option><option value="600">10 hr/s</option></select></div><span class="mono" id="position"></span></div></section>
+<div class="grid"><section><div class="row"><h2>Flagged activity</h2></div><div id="list"></div></section>
 <section><h2>Why it stood out</h2><div id="detail"></div></section></div>
-<details><summary>How to read this report</summary><p>One alert combines all signals for a source in one minute. A baseline signal means a measurement rose at least six robust scale units above the source median. Rules compare the same measurements with fixed limits. Sources with fewer than ten active baseline minutes get rules only. Gaps in time are skipped. Click a bar to pause and jump to that minute or the end of its group. Dimmed bars show upcoming traffic. The chart groups long recordings and shows each group’s peak connection count.</p><p>These are leads to investigate. An unusual transfer could be a backup. Check the original records before drawing conclusions.</p></details></div></main>
+<details><summary>How to read this report</summary><p>One alert combines all signals for a source in one minute. A baseline signal means a measurement rose at least six robust scale units above the source median. Rules compare the same measurements with fixed limits. Sources with fewer than ten active baseline minutes get rules only. Gaps in time are skipped. Click a bar to pause and jump to that minute or the end of its group. Dimmed bars show upcoming traffic. For each group, mint bars show peak connections per active minute. The lower bars stack matching alerts by severity. Yellow means a baseline deviation alone, orange means one fixed rule triggered, and red means two or more fixed rules triggered. Severity helps prioritize review and does not confirm an attack. The filter applies to the orange bars and alert list. Report totals include all signals.</p><p>These are leads to investigate. An unusual transfer could be a backup. Check the original records before drawing conclusions.</p></details></div></div></main>
 <script>
-const data=/*REPORT*/, frames=data.frames, $=id=>document.getElementById(id), n=x=>x.toLocaleString('en-US'), date=t=>new Date(t*60000).toISOString(), time=t=>date(t).slice(11,16), last=frames.length-1;
-let pos=last,timer=null,selected=null;
-$('source').textContent=data.demo?'SYNTHETIC DEMO':'LOCAL REPORT';
-$('range').textContent=date(frames[0].t).slice(0,10)+'   ·   '+data.baseline+' active minutes of baseline   ·   '+frames.length+' active minutes analyzed';
-$('trafficRange').textContent=$('range').textContent;
-$('start').textContent=time(frames[0].t);$('end').textContent=time(frames[last].t);$('seek').max=last;
-const step=Math.ceil(frames.length/120),peak=frames.reduce((a,b)=>Math.max(a,b.count),1);
-const tick=Math.ceil(peak/4), bars=[];
-for(let j=0;j<=4;j++){
-  const label=document.createElement('span');
-  label.textContent=n(j*tick);
-  $('axis').append(label);
-}
-function seek(index){
-  pos=index;
-  selected=null;
-  stop();
-  draw();
-}
-for(let i=0;i<=last;i+=step){
-  const end=Math.min(last,i+step-1), group=frames.slice(i,end+1);
-  const count=Math.max(...group.map(frame=>frame.count));
-  const button=document.createElement('button'), bar=document.createElement('i');
-  const stamp=index=>date(frames[index].t).slice(0,16).replace('T',' ');
-  const range=i===end?stamp(i):stamp(i)+' – '+stamp(end);
-  const flagged=group.some(frame=>frame.alerts.length);
-  button.title=range+' UTC · '+(i===end?'':'Peak ')+n(count)+' connections'+(flagged?' · Flagged':'');
-  button.setAttribute('aria-label',button.title);
-  button.classList.toggle('hit',flagged);
-  button.onclick=()=>seek(end);
-  bar.style.height=count*100/(4*tick)+'%';
-  button.append(bar);
-  $('chart').append(button);
-  bars.push(button);
-}
+const initialReport=/*REPORT*/;
+const $=id=>document.getElementById(id);
 const views=Array.from(document.querySelectorAll('nav a'));
 function currentView(){
   return views.find(link=>link.hash===location.hash)||$('home');
@@ -168,84 +256,444 @@ function showView(id){
   location.hash=link.hash;
 }
 
-const historyItems=[], counts=new Map();
-frames.forEach((frame,index)=>{
-  for(const alert of frame.alerts){
-    historyItems.push({alert,index});
-    counts.set(alert.host,(counts.get(alert.host)||0)+1);
-  }
-});
-historyItems.reverse();
+const levels=['Low','Medium','High'];
+function severity(alert){
+  return Math.min(2,alert.reasons.filter(reason=>reason.limit!=null).length);
+}
+function badge(alert){
+  const label=levels[severity(alert)];
+  return '<span class="severity '+label.toLowerCase()+'">'+label+'</span>';
+}
 
-function entry(parent,title,subtitle,action,click){
-  const button=document.createElement('button');
-  button.className='entry';
-  const text=document.createElement('span'), hint=document.createElement('small');
-  text.textContent=title;
-  hint.textContent=subtitle;
-  if(subtitle) text.append(hint);
-  const link=document.createElement('span');
-  link.className='orange';
-  link.textContent=action;
-  button.append(text,link);
-  button.onclick=click;
-  parent.append(button);
+function duration(minutes){
+  const hours=Math.floor(minutes/60), rest=minutes%60;
+  return [hours && hours+'h',rest && rest+'m'].filter(Boolean).join(' ') || '0m';
 }
-function alertEntry(parent,{alert,index}){
-  const stamp=date(alert.t).slice(0,16).replace('T',' ')+' UTC';
-  entry(parent,alert.host,stamp+' · '+alert.reasons.map(r=>r.name).join(' · '),'View in replay →',()=>{
-    showView('traffic');
-    $('filter').selectedIndex=0;
-    seek(index);
-    inspect(alert);
-  });
+function positionUpload(){
+  if(!initialReport.server) return;
+  const onTraffic=currentView().getAttribute('aria-controls')==='traffic';
+  const slot=onTraffic && $('trafficContent').hidden ? $('emptyTraffic') : $('homeUpload');
+  if($('upload').parentElement!==slot) slot.append($('upload'));
 }
-function searchIP(exact=false){
-  const query=$('ip').value.trim().toLowerCase();
-  const results=historyItems.filter(({alert})=>exact?alert.host===query:alert.host.startsWith(query));
-  $('history').replaceChildren();
-  $('matches').textContent=results.length?n(results.length)+(results.length===1?' alert':' alerts'):'No matching alerts in this report.';
-  for(const item of results) alertEntry($('history'),item);
-}
-$('ip').oninput=()=>searchIP();
-if(historyItems.length){
-  alertEntry($('latest'),historyItems[0]);
-  for(const [host,total] of [...counts].sort((a,b)=>b[1]-a[1]).slice(0,5)){
-    entry($('ranking'),host,'',n(total)+'  ›',()=>{
-      $('ip').value=host;
-      searchIP(true);
-      showView('inspector');
+
+let stopReplay=()=>{};
+function loadReport(data, filename=''){
+  stopReplay();
+  for(const id of ['chart','axis','ranking','latest','history','list','detail']) $(id).replaceChildren();
+  $('filter').selectedIndex=0;
+  $('ip').value='';
+  for(const id of ['reportOverview','trafficContent','inspectorContent']) $(id).hidden=!data;
+  for(const id of ['emptyTraffic','emptyInspector','demoActions']) $(id).hidden=!!data;
+  positionUpload();
+  $('source').hidden=!data;
+  $('recording').textContent=filename || (data?.demo?'Synthetic demo':'');
+  $('activeRecording').hidden=!filename && !data?.demo;
+  if(!data){
+    stopReplay=()=>{};
+    $('source').textContent='';
+    for(const id of ['summary','stats','range','trafficRange','matches','position','chartNote','start','end']) $(id).textContent='';
+    $('play').onclick=$('speed').onchange=$('filter').onchange=$('seek').oninput=$('ip').oninput=null;
+    return;
+  }
+  const frames=data.frames, last=frames.length-1;
+  const n=x=>x.toLocaleString('en-US'), date=t=>new Date(t*60000).toISOString(), time=t=>date(t).slice(11,16);
+  let pos=last,timer=null,selected=null;
+  // Choose the first standard rate that fits roughly twenty seconds.
+  const rates=Array.from($('speed').options,option=>Number(option.value));
+  $('speed').value=rates.find(rate=>rate>=Math.max(4,last/20)) || rates[rates.length-1];
+  $('source').textContent=data.demo?'SYNTHETIC DEMO':'LOCAL REPORT';
+  $('range').textContent=date(frames[0].t).slice(0,10)+'   ·   '+duration(data.baseline)+' baseline   ·   '+duration(frames.length)+' analyzed (active time)';
+  $('trafficRange').textContent=$('range').textContent;
+  $('start').textContent=time(frames[0].t);$('end').textContent=time(frames[last].t);$('seek').max=last;
+  const step=Math.ceil(frames.length/120),peak=frames.reduce((a,b)=>Math.max(a,b.count),1);
+  const tick=Math.ceil(peak/4), bars=[];
+  for(let j=0;j<=4;j++){
+    const label=document.createElement('span');
+    label.textContent=n(j*tick);
+    $('axis').append(label);
+  }
+  function seek(index){
+    pos=index;
+    selected=null;
+    stop();
+    draw();
+  }
+  function matches(alert,mode){
+    if(mode>=3) return severity(alert)===mode-3;
+    return !mode || alert.reasons.some(r=>mode===1?r.z>=6:r.limit);
+  }
+  const groups=[];
+  for(let i=0;i<=last;i+=step){
+    const end=Math.min(last,i+step-1), group=frames.slice(i,end+1);
+    const count=Math.max(...group.map(frame=>frame.count));
+    const button=document.createElement('button'), bar=document.createElement('i');
+    const stamp=index=>date(frames[index].t).slice(0,16).replace('T',' ');
+    const range=i===end?stamp(i):stamp(i)+' – '+stamp(end);
+    groups.push({
+      title:range+' UTC · '+(i===end?'':'Peak ')+n(count)+' connections',
+      alerts:group.flatMap(frame=>frame.alerts),
+      minutes:group.length
+    });
+    button.onclick=()=>seek(end);
+    bar.style.height=count*100/(4*tick)+'%';
+    button.append(bar);
+    $('chart').append(button);
+    bars.push(button);
+  }
+  let chartMode=-1;
+  function updateAlertChart(mode){
+    if(mode===chartMode) return;
+    chartMode=mode;
+    const breakdown=groups.map(group=>{
+      const counts=[0,0,0];
+      for(const alert of group.alerts) if(matches(alert,mode)) counts[severity(alert)]++;
+      return counts;
+    });
+    const totals=breakdown.map(([low,medium,high])=>low+medium+high);
+    levels.forEach((level,i)=>{
+      const total=breakdown.reduce((sum,counts)=>sum+counts[i],0);
+      $(level+'Count').textContent=n(total);
+    });
+    const max=Math.max(...totals);
+    const unit=step===1?'minute':'group';
+    $('chartNote').textContent=(step===1?'One minute per bar':'Peak connections per bar · Up to '+step+' active minutes per group')+
+      ' · '+n(totals.reduce((a,b)=>a+b,0))+' matching alerts in full report · Peak '+n(max)+' per '+unit;
+    bars.forEach((button,index)=>{
+      const count=totals[index];
+      button.style.setProperty('--alerts-height',(count?Math.max(2,32*count/max):0)+'px');
+      const [low,medium,high]=breakdown[index];
+      const split1=count?100*low/count:0, split2=count?100*(low+medium)/count:0;
+      button.style.setProperty('--alert-stack','linear-gradient(to top,var(--low) 0 '+split1+'%,var(--medium) '+split1+'% '+split2+'%,var(--high) '+split2+'% 100%)');
+      button.title=groups[index].title+' · '+n(count)+' matching alert'+(count===1?'':'s')+
+        ' across '+groups[index].minutes+' min · Low '+low+' · Medium '+medium+' · High '+high;
+      button.setAttribute('aria-label',button.title);
     });
   }
-}else{
-  $('latest').textContent='No alerts in this report.';
-  $('ranking').textContent='No flagged sources.';
-}
-searchIP();
+  const historyItems=[], counts=new Map();
+  frames.forEach((frame,index)=>{
+    for(const alert of frame.alerts){
+      historyItems.push({alert,index});
+      counts.set(alert.host,(counts.get(alert.host)||0)+1);
+    }
+  });
+  historyItems.reverse();
 
-function inspect(a){
-selected=a;document.querySelectorAll('.event').forEach(x=>x.setAttribute('aria-pressed',x.item===a));
-$('detail').innerHTML=!a?'<p>Select a flagged minute to see the evidence.</p>':'<p class="mono">'+a.host+' · '+date(a.t).slice(0,16).replace('T',' ')+' UTC</p>'+a.reasons.map(r=>'<div><b>'+r.name+' &nbsp; <span class="orange">'+n(r.value)+'</span></b><p>'+(r.median===null?'Insufficient baseline':'Usual median '+n(r.median)+(r.z>=6?' · '+n(r.z)+' scale units above median':''))+'</p>'+(r.limit?'<small>Rule triggered at ≥ '+n(r.limit)+'</small>':'')+'</div>').join('');
-}
-function draw(){
-$('seek').value=pos;let seen=frames.slice(0,pos+1), alerts=seen.flatMap(x=>x.alerts).reverse(),sum=k=>seen.reduce((a,b)=>a+b[k],0);
-$('stats').innerHTML=[['CONNECTIONS',n(sum('count'))],['SENT',(sum('size')/1e6).toFixed(2)+' MB'],['ALERTS',n(alerts.length)],['RULE-ONLY SOURCE MINUTES',n(sum('uncovered'))]].map(([k,v],i)=>'<div><label>'+k+'</label><b class="'+(i===2?'orange':'')+'">'+v+'</b></div>').join('');
-$('position').textContent=time(frames[pos].t)+' UTC · '+(pos+1)+' / '+frames.length;
-bars.forEach((button,index)=>{
-  button.classList.toggle('future',index*step>pos);
-  button.setAttribute('aria-current',String(index===Math.floor(pos/step)));
-});
-let mode=$('filter').selectedIndex,items=alerts.filter(a=>a.reasons.some(r=>!mode||(mode===1?r.z>=6:r.limit)));
-$('list').innerHTML=items.length?'':'<p>No matching alerts at this point.</p>';
-for(const a of items){let btn=document.createElement('button');btn.className='event';btn.item=a;btn.onclick=()=>inspect(a);btn.innerHTML='<span class="mono">'+time(a.t)+'</span><span>'+a.host+'<small>'+a.reasons.map(r=>r.name).join(' · ')+'</small></span><span class="orange">›</span>';$('list').append(btn)}
-inspect(items.includes(selected)?selected:items[0]);
-}
-function stop(){clearInterval(timer);timer=null;$('play').textContent=pos===last?'▶ Replay':'▶ Play'}
-function play(){if(pos===last)pos=0;draw();$('play').textContent='Ⅱ Pause';timer=setInterval(()=>{selected=null;pos++;draw();if(pos===last)stop()},+$('speed').value)}
-$('play').onclick=()=>timer?stop():play();$('speed').onchange=()=>{if(timer){stop();play()}};$('seek').oninput=e=>seek(+e.target.value);$('filter').onchange=draw;
-if(!last)$('play').disabled=true;draw();
-$('summary').innerHTML=$('stats').innerHTML;
+  function entry(parent,title,subtitle,action,click,alert){
+    const button=document.createElement('button');
+    button.className='entry';
+    const text=document.createElement('span'), hint=document.createElement('small');
+    text.textContent=title;
+    hint.textContent=subtitle;
+    if(subtitle) text.append(hint);
+    if(alert){
+      const level=document.createElement('span');
+      level.innerHTML=badge(alert);
+      text.append(level);
+    }
+    const link=document.createElement('span');
+    link.className='action';
+    link.textContent=action;
+    button.append(text,link);
+    button.onclick=click;
+    parent.append(button);
+  }
+  function alertEntry(parent,{alert,index}){
+    const stamp=date(alert.t).slice(0,16).replace('T',' ')+' UTC';
+    entry(parent,alert.host,stamp+' · '+alert.reasons.map(r=>r.name).join(' · '),'View in replay →',()=>{
+      showView('traffic');
+      $('filter').selectedIndex=0;
+      seek(index);
+      inspect(alert);
+    },alert);
+  }
+  function searchIP(exact=false){
+    const query=$('ip').value.trim().toLowerCase();
+    const results=historyItems.filter(({alert})=>exact?alert.host===query:alert.host.startsWith(query));
+    $('history').replaceChildren();
+    $('matches').textContent=results.length?n(results.length)+(results.length===1?' alert':' alerts'):'No matching alerts in this report.';
+    for(const item of results) alertEntry($('history'),item);
+  }
+  $('ip').oninput=()=>searchIP();
+  if(historyItems.length){
+    alertEntry($('latest'),historyItems[0]);
+    for(const [host,total] of [...counts].sort((a,b)=>b[1]-a[1]).slice(0,5)){
+      entry($('ranking'),host,'',n(total)+'  ›',()=>{
+        $('ip').value=host;
+        searchIP(true);
+        showView('inspector');
+      });
+    }
+  }else{
+    $('latest').textContent='No alerts in this report.';
+    $('ranking').textContent='No flagged sources.';
+  }
+  searchIP();
 
+  function inspect(a){
+  selected=a;document.querySelectorAll('.event').forEach(x=>x.setAttribute('aria-pressed',x.item===a));
+  $('detail').innerHTML=!a?'<p>Select a flagged minute to see the evidence.</p>':badge(a)+'<p class="mono">'+a.host+' · '+date(a.t).slice(0,16).replace('T',' ')+' UTC</p>'+a.reasons.map(r=>'<div><b>'+r.name+' &nbsp; <span class="'+levels[severity(a)].toLowerCase()+'">'+n(r.value)+'</span></b><p>'+(r.median===null?'Insufficient baseline':'Usual median '+n(r.median)+(r.z>=6?' · '+n(r.z)+' scale units above median':''))+'</p>'+(r.limit?'<small>Rule triggered at ≥ '+n(r.limit)+'</small>':'')+'</div>').join('');
+  }
+  function draw(){
+  $('seek').value=pos;let seen=frames.slice(0,pos+1), alerts=seen.flatMap(x=>x.alerts).reverse(),sum=k=>seen.reduce((a,b)=>a+b[k],0);
+  $('stats').innerHTML=[['CONNECTIONS',n(sum('count'))],['SENT',(sum('size')/1e6).toFixed(2)+' MB'],['ALERTS',n(alerts.length)],['RULE-ONLY SOURCE MINUTES',n(sum('uncovered'))]].map(([k,v])=>'<div><label>'+k+'</label><b>'+v+'</b></div>').join('');
+  $('position').textContent=time(frames[pos].t)+' UTC · '+(pos+1)+' / '+frames.length;
+  bars.forEach((button,index)=>{
+    button.classList.toggle('future',index*step>pos);
+    button.setAttribute('aria-current',String(index===Math.floor(pos/step)));
+  });
+  const mode=$('filter').selectedIndex,items=alerts.filter(a=>matches(a,mode));
+  updateAlertChart(mode);
+  $('list').innerHTML=items.length?'':'<p>No matching alerts at this point.</p>';
+  // Avoid rebuilding thousands of buttons on each tick. Pause restores the full list.
+  const visible=timer===null?items:items.slice(0,30);
+  for(const a of visible){let btn=document.createElement('button');btn.className='event';btn.item=a;btn.onclick=()=>inspect(a);btn.innerHTML='<span class="mono">'+time(a.t)+'</span><span>'+a.host+'<small>'+a.reasons.map(r=>r.name).join(' · ')+'</small></span>'+badge(a);$('list').append(btn)}
+  if(visible.length<items.length){
+    const hint=document.createElement('small');
+    hint.textContent='Pause to see all '+n(items.length)+' matching alerts.';
+    $('list').append(hint);
+  }
+  inspect(visible.includes(selected)?selected:visible[0]);
+  }
+  function stop(){clearInterval(timer);timer=null;$('play').textContent=pos===last?'▶ Replay':'▶ Play'}
+  function play(){
+    if(pos===last) pos=0;
+    const rate=Number($('speed').value), start=pos, started=performance.now();
+    selected=null;
+    $('play').textContent='Ⅱ Pause';
+    // Use elapsed time so high rates can advance several minutes per redraw.
+    timer=setInterval(()=>{
+      const next=Math.min(last,start+Math.floor((performance.now()-started)*rate/1000));
+      if(next===pos) return;
+      pos=next;
+      selected=null;
+      if(pos===last) stop();
+      draw();
+    },Math.max(50,Math.floor(1000/rate)));
+    draw();
+  }
+  $('play').onclick=()=>{
+    if(timer===null) play();
+    else {stop();draw()}
+  };
+  $('speed').onchange=()=>{if(timer!==null){stop();play()}};
+  $('seek').oninput=e=>seek(+e.target.value);
+  $('filter').onchange=draw;
+  $('play').disabled=!last;
+  stopReplay=()=>{if(timer!==null){stop();draw()}};
+  stop();
+  draw();
+  $('summary').innerHTML=$('stats').innerHTML;
+}
+
+let clearCurrent=()=>loadReport(null);
+function setupUpload(){
+  const form=$('uploadForm'), status=$('uploadStatus'), picker=$('recordingFile');
+  $('upload').hidden=false;
+  const limit=initialReport.maxBytes;
+  $('uploadLimit').textContent=(limit/1048576).toLocaleString('en-US')+' MiB';
+  const add=$('addFile'), name=$('fileName');
+  $('filePicker').append($('demoActions'));
+  let analyzedFile=null;
+  const baseline=$('baseline'), analyze=$('analyzeFile'), note=$('baselineNote');
+  let active=0, suggestion=0;
+  function refreshMinutes(){
+    const value=Number(baseline.value);
+    const valid=Number.isInteger(value) && value>=10 && value<active;
+    analyze.disabled=!valid;
+    $('remaining').textContent=valid?(active-value).toLocaleString('en-US'):'—';
+    note.className=valid?'':'orange';
+    note.textContent=valid ? 'Suggested baseline · '+duration(suggestion)+' · Selected '+duration(value)+' · Analysis '+duration(active-value)
+      : 'Choose a whole number from 10 to '+(active-1)+' to leave time for analysis.';
+    status.textContent='';
+  }
+  baseline.oninput=refreshMinutes;
+  async function updateFile(){
+    const file=picker.files[0];
+    name.textContent=file?.name || 'No file selected';
+    name.title=file?.name || '';
+    form.classList.toggle('has-file',!!file);
+    $('removeSelected').hidden=!file;
+    active=0;
+    baseline.disabled=analyze.disabled=true;
+    $('baselineField').hidden=analyze.hidden=$('preview').hidden=true;
+    note.textContent=status.textContent='';
+    if(!file) return;
+    const format=file.name.split('.').pop().toLowerCase();
+    status.className='orange';
+    if(!['csv','jsonl','ndjson'].includes(format)){
+      status.textContent='Choose a .csv, .jsonl or .ndjson file.';
+      return;
+    }
+    if(file.size>limit){
+      status.textContent='Choose a file no larger than '+$('uploadLimit').textContent+'.';
+      return;
+    }
+    const controls=[add,picker,$('removeSelected'),$('removeRecording'),...document.querySelectorAll('.use-demo')];
+    controls.forEach(control=>control.disabled=true);
+    status.className='';
+    try{
+      const {ok,result}=await sendRecording(file,new URLSearchParams({format,preview:true}));
+      if(!ok){
+        status.className='orange';
+        status.textContent=typeof result?.detail==='string'?result.detail:'Could not preview this recording.';
+        return;
+      }
+      active=result.activeMinutes;
+      const span=result.spanMinutes;
+      $('recordCount').textContent=result.records.toLocaleString('en-US');
+      $('spanTime').textContent=duration(span);
+      $('spanTime').title='From the first through the last recorded minute, including gaps';
+      $('activeTime').textContent=active.toLocaleString('en-US');
+      $('preview').hidden=false;
+      status.textContent='';
+      if(active<11){
+        $('remaining').textContent='0';
+        note.className='orange';
+        note.textContent='Recording too short. Choose at least 11 active minutes for 10 minutes of baseline and 1 minute of analysis.';
+        return;
+      }
+      suggestion=Math.max(10,Math.round(active/3));
+      baseline.max=active-1;
+      baseline.value=suggestion;
+      baseline.disabled=$('baselineField').hidden=analyze.hidden=false;
+      refreshMinutes();
+    }catch(error){
+      status.className='orange';
+      status.textContent=error.name==='AbortError'?'Preview cancelled.':'Preview failed. Check the local server and try again.';
+      picker.value='';
+      name.textContent='No file selected';
+      form.classList.toggle('has-file',false);
+      $('removeSelected').hidden=true;
+    }finally{
+      controls.forEach(control=>control.disabled=false);
+    }
+  }
+  add.onclick=()=>picker.click();
+  $('removeSelected').onclick=()=>{
+    if(analyzedFile && picker.files[0]===analyzedFile) clearCurrent();
+    picker.value='';
+    updateFile();
+    add.focus();
+  };
+  picker.onchange=updateFile;
+  clearCurrent=()=>{
+    analyzedFile=null;
+    form.reset();
+    updateFile();
+    loadReport(null);
+  };
+
+  function sendRecording(file,query){
+    const xhr=new XMLHttpRequest();
+    const id=crypto.randomUUID(), path='/api/jobs/'+id;
+    query.set('job_id',id);
+    const meter=$('jobMeter'), cancel=$('cancelJob');
+    let timer, finished=false;
+    function display(phase,percent,flows){
+      meter.value=percent;
+      const count=flows==null?'':' · '+flows.toLocaleString('en-US')+' flows';
+      status.textContent=phase+' · '+percent+'%'+count;
+    }
+    async function poll(){
+      if(finished) return;
+      try{
+        const response=await fetch(path,{cache:'no-store'});
+        if(response.ok){
+          const job=await response.json();
+          if(!finished && job.phase!=='Uploading') display(job.phase,job.percent,job.flows);
+        }
+      }catch{
+        // A failed progress request does not invalidate the main upload.
+      }
+      if(!finished) timer=setTimeout(poll,400);
+    }
+    $('jobProgress').hidden=false;
+    display('Uploading',0);
+    return new Promise((resolve,reject)=>{
+      xhr.open('POST','/api/analyze?'+query);
+      xhr.setRequestHeader('Content-Type','application/octet-stream');
+      xhr.responseType='json';
+      xhr.upload.onprogress=e=>{
+        if(e.lengthComputable) display('Uploading',Math.floor(100*e.loaded/e.total));
+      };
+      xhr.upload.onload=()=>{
+        display('Reading flows',0);
+        poll();
+      };
+      cancel.onclick=()=>{
+        xhr.abort();
+        fetch(path,{method:'DELETE'}).catch(()=>{});
+      };
+      xhr.onabort=()=>reject(new DOMException('Analysis cancelled','AbortError'));
+      xhr.onerror=()=>reject(new Error('Connection failed'));
+      xhr.onload=()=>resolve({ok:xhr.status===200,result:xhr.response});
+      xhr.send(file);
+    }).finally(()=>{
+      finished=true;
+      clearTimeout(timer);
+      cancel.onclick=null;
+      $('jobProgress').hidden=true;
+    });
+  }
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(form.ariaBusy==='true' || analyze.disabled) return;
+    const file=picker.files[0];
+    const format=file.name.split('.').pop().toLowerCase();
+    const query=new URLSearchParams({format,baseline:$('baseline').value});
+    const controls=[...form.elements,$('removeRecording'),...document.querySelectorAll('.use-demo')];
+    form.ariaBusy='true';
+    controls.forEach(control=>control.disabled=true);
+    status.className='';
+    try{
+      const {ok,result}=await sendRecording(file,query);
+      if(!ok){
+        status.className='orange';
+        status.textContent=typeof result?.detail==='string'?result.detail:'Check the file format and baseline length.';
+        return;
+      }
+      loadReport(result,file.name);
+      analyzedFile=file;
+      const total=result.frames.reduce((sum,frame)=>sum+frame.alerts.length,0);
+      status.textContent=file.name+' · '+result.frames.length+' minutes analyzed · '+total+' alerts';
+      if(currentView()===$('home')) showView('traffic');
+    }catch(error){
+      if(error.name==='AbortError'){
+        status.textContent='Analysis cancelled. Your previous report is unchanged.';
+        return;
+      }
+      status.className='orange';
+      status.textContent='Analysis failed. Check that the local server is running and try again.';
+      console.error(error);
+    }finally{
+      controls.forEach(control=>control.disabled=false);
+      form.ariaBusy='false';
+    }
+  };
+}
+function useDemo(){
+  loadReport(initialReport);
+  if(currentView()===$('home')) showView('traffic');
+}
+$('useDemo').onclick=useDemo;
+for(const id of ['emptyTraffic','emptyInspector']){
+  if(initialReport.server && id==='emptyTraffic') continue;
+  const panel=$(id);
+  panel.className='no-report';
+  if(initialReport.server) panel.innerHTML='<p>No recording loaded.</p><a href="#/home">Choose a recording</a>';
+  else panel.innerHTML='<p>No recording loaded.</p>';
+  const button=document.createElement('button');
+  button.className='use-demo';
+  button.textContent='Use demo';
+  button.onclick=useDemo;
+  panel.append(button);
+}
+$('removeRecording').onclick=()=>{
+  clearCurrent();
+  showView('overview');
+};
+loadReport(initialReport.demo?null:initialReport);
+if(initialReport.server) setupUpload();
 
 // Keep the welcome animation independent of the report replay.
 function setupLanding(){
@@ -346,6 +794,9 @@ function setupLanding(){
     const progress=landing.hidden?1:-bounds.top/bounds.height;
     landing.style.setProperty('--water-opacity',1-fade(progress,0,1));
     landing.style.setProperty('--title-opacity',1-fade(progress,.02,.48));
+    const arrowOpacity=1-fade(progress,0,.18);
+    landing.style.setProperty('--arrow-opacity',arrowOpacity);
+    $('scrollDown').hidden=arrowOpacity===0;
     const navOpacity=reduced.matches?1:fade(progress,0,.28);
     dashboard.style.setProperty('--nav-opacity',navOpacity);
     header.toggleAttribute('data-faded',navOpacity<.1);
@@ -358,8 +809,9 @@ function setupLanding(){
   }
   function renderPage(){
     const active=currentView();
+    positionUpload();
     const home=active===$('home');
-    stop();
+    stopReplay();
     landing.hidden=!home;
     document.title=home?'DriftWatch • Flow report':active.textContent+' • DriftWatch';
     for(const link of views){
@@ -371,22 +823,37 @@ function setupLanding(){
     if(home) resize();
     updateScroll();
   }
+  function scrollToOverview(smooth){
+    window.scrollTo({top:landing.offsetHeight,behavior:smooth && !reduced.matches?'smooth':'instant'});
+    dashboard.focus({preventScroll:true});
+  }
   window.addEventListener('hashchange',()=>{
     renderPage();
-    window.scrollTo({top:0,behavior:'instant'});
-    dashboard.focus({preventScroll:true});
-  });
-  $('home').addEventListener('click',event=>{
-    if(location.hash===$('home').hash && !event.ctrlKey && !event.metaKey){
-      event.preventDefault();
-      window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});
+    if(location.hash===$('home').hash) scrollToOverview(false);
+    else{
+      window.scrollTo({top:0,behavior:'instant'});
+      dashboard.focus({preventScroll:true});
     }
   });
+  for(const link of [$('home'),$('scrollDown')]){
+    link.addEventListener('click',event=>{
+      if(!landing.hidden && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey){
+        event.preventDefault();
+        scrollToOverview(true);
+      }
+    });
+  }
   window.addEventListener('scroll',updateScroll,{passive:true});
   window.addEventListener('resize',()=>{resize();updateScroll()});
   reduced.addEventListener('change',()=>{updateScroll();syncMotion()});
   document.addEventListener('visibilitychange',syncMotion);
+  const reloading=performance.getEntriesByType('navigation')[0]?.type==='reload';
+  if(reloading){
+    window.history.scrollRestoration='manual';
+    window.scrollTo({top:0,behavior:'instant'});
+  }
   renderPage();
+  if(!reloading && location.hash===$('home').hash) scrollToOverview(false);
 }
 setupLanding();
 </script></html>
